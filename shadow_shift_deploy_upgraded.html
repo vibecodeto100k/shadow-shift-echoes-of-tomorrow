@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHADOW SHIFT: ECHOES OF TOMORROW</title>
+<meta name="description" content="Play SHADOW SHIFT: Echoes of Tomorrow, a futuristic puzzle platformer where your past becomes your partner. Record and replay your shadow to solve mind-bending challenges.">
+<meta name="theme-color" content="#070813">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SHADOW SHIFT: ECHOES OF TOMORROW">
+<meta property="og:description" content="Your past is your greatest weapon. Play this futuristic Echo-powered puzzle platformer.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SHADOW SHIFT: ECHOES OF TOMORROW">
+<meta name="twitter:description" content="Your past is your greatest weapon. Play the Echo-powered puzzle platformer.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#070813;color:#e9f5ff;font-family:Rajdhani,sans-serif;overflow:hidden}#wrap{height:100vh;width:100vw;position:relative;background:radial-gradient(ellipse at 50% 15%,#1b193b,#070813 65%)}canvas{width:100%;height:100%;display:block;touch-action:none}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050610c9;padding:18px;text-align:center}.panel{max-width:780px;padding:34px 42px;border:1px solid #6856b7;border-radius:16px;background:#0d1023ee;box-shadow:0 0 45px #7352c333}.title{font:700 clamp(30px,5vw,60px) Oxanium;letter-spacing:3px;margin:0;text-shadow:0 0 20px #45eaff}.title span{color:#ad87ff}.subtitle{letter-spacing:3px;color:#9fb7d7;margin:12px 0 24px}p{font-size:19px;line-height:1.4;color:#c9d5e8}button{font:700 16px Oxanium;letter-spacing:1.5px;background:linear-gradient(90deg,#52e7fa,#b4fff1);color:#07111c;border:0;border-radius:7px;padding:13px 23px;cursor:pointer;margin:5px}button:hover{filter:brightness(1.15);transform:translateY(-1px)}.small{font-size:14px;padding:8px 12px}.keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px}.key{border:1px solid #57517e;border-radius:6px;background:#1b1b35;padding:6px 11px;color:#d5d0ff;font-weight:bold}#hud{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}#hud .box{background:#101326d9;border:1px solid #38375e;border-radius:8px;padding:9px 12px;font-size:15px;letter-spacing:1px}#hud button{pointer-events:auto}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#92a5c8;letter-spacing:2px;text-align:center;white-space:nowrap}#levelSelect{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px auto;max-width:520px}.lvl{padding:10px!important;font-size:14px!important}.hidden{display:none!important}.cyan{color:#56eaff}.violet{color:#bd9cff}
+
+#hud .box{backdrop-filter:blur(12px);box-shadow:0 8px 30px #02040b70,inset 0 0 18px #4ceaff08;border-color:#4a5680aa}
+#hud .box:first-child{border-left:2px solid #4ceaff}
+#echoBtn{background:linear-gradient(110deg,#8c5cff,#d1b3ff);color:#120b26;box-shadow:0 0 20px #a16bff66}
+#echoBtn:disabled{filter:grayscale(.6);box-shadow:none}
+#hint{text-shadow:0 0 12px #4ceaff66}
+.overlay{backdrop-filter:blur(8px);background:radial-gradient(ellipse at center,#141632bb,#03050be8)}
+.panel{border-color:#7864c8;background:linear-gradient(145deg,#11172bf2,#0a0b1cf2);box-shadow:0 0 60px #6e4bcc33,inset 0 1px #8edfffff}
+.title{text-shadow:0 0 12px #45eaff88,0 0 36px #45eaff33}
+button{transition:filter .16s,transform .16s,box-shadow .16s}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#scoreText{white-space:pre-line;color:#bcefff;text-shadow:0 0 12px #54eaff22}#endingStats{color:#bcefff;font-size:17px;letter-spacing:.5px}.lvl{border:1px solid #4a5680!important;background:#11172b!important;color:#c9d8ef!important}.lvl:hover{border-color:#4ceaff!important;color:#fff!important}
+@media(max-width:650px){#hud{left:7px;right:7px;top:7px;gap:5px}#hud .box{font-size:11px;padding:7px}#hud button{font-size:10px;padding:7px}#hint{font-size:11px;bottom:8px}}
+</style></head><body><div id="wrap"><canvas id="game"></canvas>
+<div id="hud" class="hidden"><div class="box"><b class="cyan">SHADOW SHIFT</b> <span id="lvlname">WORLD 1 · 01</span><br><small>A/D Move · SPACE Jump · E Echo · SHIFT Swap · F Freeze · P Pause</small></div><div class="box">LEVEL MEMORY <span id="memory" class="violet">0s</span> <span id="recordDot" class="cyan">● REC</span><br><span id="echoStatus" class="violet">ECHO: RECORDING</span><br><span id="objective">Find the exit</span></div><div><button id="echoBtn" class="small">ECHO [E]</button><button id="saveSegment" class="small">SAVE SEGMENT [C]</button><button id="segmentBtn" class="small">REPLAY SEGMENT [V]</button><button id="restart" class="small">RESTART [R]</button><button id="pauseBtn" class="small">PAUSE [P]</button></div></div>
+<div id="hint" class="hidden">AUTO RECORD · MEMORY UP TO 5 MIN · E: REPLAY / CANCEL · C: SAVE ROUTE · V: REPLAY ROUTE · SHIFT: SWAP · F: FREEZE</div>
+<div id="titleScreen" class="overlay"><div class="panel"><h1 class="title">SHADOW <span>SHIFT</span></h1><h2 class="title" style="font-size:clamp(19px,3vw,34px)">ECHOES OF TOMORROW</h2><div class="subtitle">YOUR PAST IS YOUR GREATEST WEAPON</div><p>A strange shadow follows your first steps—then repeats them.<br>Record a route. Replay it manually. Let your past activate the world, then SHIFT places with your echo.</p><div class="keys"><span class="key">A / D · ARROWS</span><span class="key">SPACE · JUMP</span><span class="key">SHIFT · SWAP</span><span class="key">E · ECHO</span><span class="key">F · FREEZE</span><span class="key">R · RESTART</span><span class="key">P · PAUSE</span></div><button id="play">ENTER THE SHATTERED WORLD</button><button id="selectBtn">LEVEL SELECT</button><div style="margin:14px auto;color:#9fb7d7;font-size:13px;max-width:430px;text-align:left"><div style="font-weight:700;letter-spacing:2px;margin-bottom:8px">AUDIO SETTINGS</div><label for="musicVolume">AMBIENT MUSIC</label><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="0" style="accent-color:#52e7fa;width:145px;vertical-align:middle"><button id="musicMute" class="small" aria-pressed="false">MUTE MUSIC</button><br><label for="sfxVolume">SOUND EFFECTS</label><input id="sfxVolume" aria-label="Sound effects volume" type="range" min="0" max="100" value="65" style="accent-color:#52e7fa;width:145px;vertical-align:middle"><button id="sfxMute" class="small" aria-pressed="false">MUTE SFX</button><br><label><input id="reducedShake" type="checkbox" style="accent-color:#52e7fa;vertical-align:middle"> REDUCED SCREEN SHAKE</label></div><p style="font-size:14px">15 levels · 3 worlds · Echo puzzles · THE FUTURE SELF boss · Secrets & score</p></div></div>
+<div id="selectScreen" class="overlay hidden"><div class="panel"><h1 class="title">CHOOSE YOUR <span>SHARD</span></h1><div class="subtitle">THE BROKEN LIGHT · FRACTURED REALITY · VOID BETWEEN WORLDS</div><div id="levelSelect"></div><button id="selectBack">BACK</button></div></div>
+<div id="pauseScreen" class="overlay hidden"><div class="panel"><h1 class="title">REALITY <span>PAUSED</span></h1><p>The echo waits for you.</p><button id="resume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="home">TITLE</button></div></div>
+<div id="levelScreen" class="overlay hidden"><div class="panel"><h1 class="title">SHARD <span>RESTORED</span></h1><div class="subtitle" id="levelCompleteText">ECHOES ALIGN</div><p id="scoreText">Memory recovered.</p><button id="continue">NEXT LEVEL</button><button id="toLevels">LEVEL SELECT</button></div></div>
+<div id="victory" class="overlay hidden"><div class="panel"><h1 class="title">THE WORLD <span>REMEMBERS</span></h1><div class="subtitle">ALL 15 SHARDS RESTORED</div><p>Your past was never your enemy.<br><span id="endingStats"></span></p><button id="victoryReplay">REPLAY CAMPAIGN</button><button id="victoryLevels">LEVEL SELECT</button></div></div>
+</div>
+<script>
+(()=>{'use strict';
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');let sw=innerWidth,sh=innerHeight,dpr=1;
+function resize(){sw=innerWidth;sh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,Math.floor(sw*dpr));cv.height=Math.max(1,Math.floor(sh*dpr));ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id),keys={},levels=[],worlds=['THE BROKEN LIGHT','FRACTURED REALITY','VOID BETWEEN WORLDS'];
+// Hand-authored platform, switch, gate, hazard and collectible placements for each shard.
+for(let i=0;i<15;i++){let w=1850+(i%5)*170,plats=[[0,470,300,30],[350,390,190,24],[610,310,180,24],[860,420,210,24],[1140,340,190,24],[1410,260,200,24],[1680,420,240,30]];
+if(i%3===1)plats=[[0,470,280,30],[330,400,170,24],[570,315,180,24],[830,440,190,24],[1080,340,180,24],[1350,275,200,24],[1640,390,210,24],[w-220,460,240,30]];
+if(i%3===2)plats=[[0,470,260,30],[310,365,170,24],[550,285,160,24],[790,410,190,24],[1050,320,170,24],[1300,235,190,24],[1570,390,190,24],[w-230,460,250,30]];
+if(i===1){plats=[[0,470,300,30],[390,420,190,24],[650,365,190,24],[910,420,210,24],[1190,350,200,24],[1460,400,210,24],[1740,330,220,24],[1780,460,240,30]];}
+if(i===4){/* Level 5 completion approach: restore the missing bridge platforms so the final gap is fair and traversable. */plats.push([1900,370,190,24],[2130,420,190,24]);}plats.push([w-230,460,250,30]);let sx=[680+(i%3)*40,1260+(i%2)*70],sy=[280,300];let switches=[[sx[0],sy[0]],[sx[1],sy[1]]];let doors=[[970,340,24,80],[1510,220,24,80]];if(i<3){switches=switches.slice(0,1);doors=doors.slice(0,1)}let hazardSet=[[440,375,55,15],[800,400,65,15],[1190,320,50,15],[1600,390,65,15]];if(i===1)hazardSet=[[585,455,34,15],[850,455,34,15],[1125,455,34,15],[1400,455,34,15],[1680,455,34,15]];const goals=['Echo Lesson: record a short route and let your past hold the gate','Split Memory: use a replay to open a route while you move onward','The Broken Crossing: jump the hazard, then shift to the safe side','Two Locks, One Memory: read the switch-and-door rhythm','The Quiet Room: reach the portal while avoiding the patrol','Fracture Walk: use elevation and Echo timing to cross the split','Frozen Moment: freeze the threat during your replay window','False Floor: discover the safe route through the hazard field','Mirror Relay: activate the distant mechanism, then reposition','The Long Remembering: combine route planning with precise Echo timing','Void Steps: cross the gaps and use your recorded landing route','Echo in the Dark: make the replay reveal a safe passage','The Last Relay: coordinate switch, hazard, and portal timing','Future Fragments: use the Echo to control the arena route','The Future Self: survive its telegraph, strike during exposure, and escape'];let secretX=plats[Math.min(2,plats.length-1)][0]+plats[Math.min(2,plats.length-1)][2]*.55;let secretY=plats[Math.min(2,plats.length-1)][1]-55;levels.push({w,plats,switches,doors,hazards:hazardSet,enemies:i>1?[[1040,390,80],[1460,225,70]]:[],shards:[[520,270],[1320,195]],secret:[secretX,secretY],portal:[w-75,400],name:`${worlds[Math.floor(i/5)]} · ${String(i+1).padStart(2,'0')}`,goal:goals[i]});}
+let level=0,active=false,paused=false,won=false,cam=0,tick=0,freeze=0,swapCd=0,particles=[],memory=[],savedSegment=[],echo=null,echoRun=null,echoPath=[],shardCount=0,totalShards=0,secretGot=false,secretTotal=0,checkpoint={x:60,y:430,activated:false},best=0,jumpBuffer=0,coyote=0;
+let levelRecords={};try{levelRecords=JSON.parse(localStorage.getItem('ss_levelRecords')||'{}')}catch(_){}
+let campaignStart=0,deathCount=0,levelStart=0,levelDeaths=0,boss=null,bossContactGrace=0,completionTimes=[],shakeTime=0,shakePower=0,reducedShake=false;
+const pl={x:60,y:432,w:24,h:38,vx:0,vy:0,ground:false,face:1};let platforms=[],switches=[],doors=[],hazards=[],enemies=[],shards=[],portal={},levelData;
+try{reducedShake=localStorage.getItem('ss_reducedShake')==='true'}catch(e){}
+let audioCtx=null,sfxVolume=.65,musicVolume=.28,sfxMuted=false,musicMuted=false,musicStarted=false,musicNodes=[],musicTimer=null,musicStep=0;
+try{const mv=Number(localStorage.getItem('ss_musicVolume')??0),sv=Number(localStorage.getItem('ss_sfxVolume')??.65);musicVolume=Number.isFinite(mv)?Math.max(0,Math.min(1,mv)):0;sfxVolume=Number.isFinite(sv)?Math.max(0,Math.min(1,sv)):.65;musicMuted=localStorage.getItem('ss_musicMuted')==='true';sfxMuted=localStorage.getItem('ss_sfxMuted')==='true'}catch(e){}
+function ensureAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+function audio(freq,dur=.1,type='sine',vol=.04){
+ try{
+  if(sfxMuted||sfxVolume<=0)return;
+  const c=ensureAudio(),now=c.currentTime;
+  // Soft, short synthesized cues: rounded attack, controlled decay, no harsh peaks.
+  const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o.type=type==='sawtooth'?'triangle':type;
+  o.frequency.setValueAtTime(Math.max(45,freq),now);
+  if(freq>=500)o.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.72),now+Math.min(.16,dur*.65));
+  f.type='lowpass';f.frequency.setValueAtTime(freq>600?2400:1500,now);f.Q.value=.35;
+  const peak=Math.min(.11,vol*sfxVolume);
+  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(peak,now+Math.min(.018,dur*.2));
+  g.gain.exponentialRampToValueAtTime(.0001,now+Math.max(.045,dur));
+  o.connect(f);f.connect(g);g.connect(c.destination);o.start(now);o.stop(now+Math.max(.05,dur));
+  o.onended=()=>{try{o.disconnect();f.disconnect();g.disconnect()}catch(_){}};
+ }catch(e){}
+}
+function startAmbientMusic(){
+ try{
+  const c=ensureAudio();if(musicStarted)return;musicStarted=true;
+  const bus=c.createGain();bus.gain.setTargetAtTime(musicMuted?0:musicVolume*.30,c.currentTime,.8);bus.connect(c.destination);musicNodes.push(bus);
+  const masterFilter=c.createBiquadFilter();masterFilter.type='lowpass';masterFilter.frequency.value=1050;masterFilter.Q.value=.25;masterFilter.connect(bus);musicNodes.push(masterFilter);
+  // Original, non-melodic ambient bed: slow evolving fifths and soft detuned pad.
+  const padGain=c.createGain();padGain.gain.value=.16;padGain.connect(masterFilter);musicNodes.push(padGain);
+  const tones=[55,82.41,110,164.81];
+  tones.forEach((hz,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i===0?'triangle':'sine';o.frequency.value=hz;o.detune.value=(i%2? -4:3);g.gain.value=[.13,.045,.035,.018][i];o.connect(g);g.connect(padGain);o.start();musicNodes.push(o,g)});
+  // Slow breath-like swell keeps the bed alive without a beat or repetitive chord loop.
+  const swell=c.createOscillator(),sg=c.createGain();swell.type='sine';swell.frequency.value=.035;sg.gain.value=.055;swell.connect(sg);sg.connect(padGain.gain);swell.start();musicNodes.push(swell,sg);
+  // Filtered, quiet original noise texture, looped as an environmental air layer.
+  const nbuf=c.createBuffer(1,c.sampleRate*4,c.sampleRate),data=nbuf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1);
+  const noise=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain();noise.buffer=nbuf;noise.loop=true;nf.type='lowpass';nf.frequency.value=210;ng.gain.value=.008;noise.connect(nf);nf.connect(ng);ng.connect(masterFilter);noise.start();musicNodes.push(noise,nf,ng);
+  // No randomized tonal notes: the ambience stays environmental and unobtrusive.
+ }catch(e){musicStarted=false}
+}
+function updateAudioMix(){try{if(audioCtx){const bus=musicNodes[0];if(bus&&bus.gain)bus.gain.setTargetAtTime(musicMuted?0:musicVolume*.30,audioCtx.currentTime,.7)}}catch(e){}}
+
+function stopAmbientMusic(){if(musicTimer)clearTimeout(musicTimer);musicTimer=null;musicNodes.forEach(n=>{try{n.stop?.();n.disconnect?.()}catch(e){try{n.disconnect()}catch(_){}}});musicNodes=[];musicStarted=false}
+
+function burst(x,y,c,n=14){n=Math.min(36,Math.max(0,n));if(particles.length>450)particles.splice(0,particles.length-300);for(let j=0;j<n;j++)particles.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:22+Math.random()*28,c,r:1+Math.random()*3})}
+function shake(power=4,duration=10){if(reducedShake)return;shakePower=Math.max(shakePower,power);shakeTime=Math.max(shakeTime,duration)}
+function respawn(){deathCount++;levelDeaths++;pl.x=checkpoint.x;pl.y=checkpoint.y;pl.vx=pl.vy=0;pl.ground=true;pl.face=1;memory=[];savedSegment=[];echo=null;echoRun=null;echoPath=[];jumpBuffer=0;coyote=0;switches.forEach(s=>s.on=false);doors.forEach(d=>d.open=false);enemies.forEach((e,i)=>{let src=levelData.enemies[i];if(src){e.x=src[0];e.dir=1;e.stun=0}});if(boss){boss.x=levelData.w-390;boss.y=365;boss.hp=3;boss.dir=1;boss.phase=1;boss.telegraph=0;boss.exposed=0;boss.attack=0;boss.hitFlash=0} $('echoBtn').textContent='ECHO [E]';$('echoStatus').textContent='RESPAWN · CHECKPOINT RESTORED · RECORD AGAIN';burst(pl.x+12,pl.y+18,'#ff547d',12);shake(2,7);audio(120,.12,'triangle');return true}
+function load(n){n=Math.max(0,Math.min(levels.length-1,Math.floor(Number(n)||0)));level=n;levelData=levels[n];platforms=levelData.plats.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3]}));switches=levelData.switches.map(a=>({x:a[0],y:a[1],on:false}));doors=levelData.doors.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3],open:false}));hazards=levelData.hazards.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3]}));enemies=levelData.enemies.map(a=>({x:a[0],y:a[1],w:25,h:30,left:a[0]-a[2]/2,right:a[0]+a[2]/2,dir:1,stun:0}));shards=levelData.shards.map(a=>({x:a[0],y:a[1],got:false}));portal={x:levelData.portal[0],y:levelData.portal[1]};pl.x=60;pl.y=platforms[0].y-pl.h;pl.vx=pl.vy=0;pl.ground=true;pl.face=1;memory=[];savedSegment=[];echo=null;echoRun=null;echoPath=[];cam=0;tick=0;freeze=0;swapCd=0;jumpBuffer=0;coyote=0;particles=[];shakeTime=0;shakePower=0;for(const k in keys)keys[k]=false;checkpoint={x:pl.x,y:pl.y,activated:false};shardCount=0;secretGot=false;active=true;paused=false;levelStart=performance.now();levelDeaths=0;bossContactGrace=0;boss=n===14?{x:levelData.w-390,y:365,w:58,h:76,hp:3,dir:1,phase:1,attack:0,telegraph:0,exposed:0,hitFlash:0}:null;if(n===0&&!campaignStart){campaignStart=performance.now();deathCount=0;totalShards=0;completionTimes=[]}$('lvlname').textContent=`WORLD ${Math.floor(n/5)+1} · ${String(n+1).padStart(2,'0')}`;$('objective').textContent=n===0?'Memory records automatically (up to 5 min). E replays; C saves a route; V replays the saved route.':levelData.goal;$('hud').classList.remove('hidden');$('hint').classList.remove('hidden');}
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function safe(x,y){let r={x,y,w:pl.w,h:pl.h};return y>0&&y<sh+100&&!platforms.some(p=>overlap(r,p)&&r.y<p.y+p.h-5)&&!hazards.some(h=>overlap(r,{x:h.x,y:h.y-12,w:h.w,h:h.h+12}))&&!doors.some(d=>!d.open&&overlap(r,d))}
+function swap(){if(!active||paused||!echo||swapCd>0)return;let ex=echo.x,ey=echo.y,px=pl.x,py=pl.y;if(!safe(ex,ey)||!safe(px,py)){burst(pl.x+12,pl.y+18,'#ff527a',8);audio(140,.08,'sawtooth');$('echoStatus').textContent='ECHO: UNSAFE SWAP';return}pl.x=ex;pl.y=ey;pl.vx=pl.vy=0;echo.x=px;echo.y=py;if(echoRun)echoRun.pause=18;swapCd=20;burst(pl.x+12,pl.y+20,'#53eaff',28);burst(echo.x+12,echo.y+20,'#b68aff',28);audio(620,.18,'triangle');$('echoStatus').textContent='ECHO: SWAPPED';}
+function activateEcho(){if(!active||paused)return;if(echoRun){echoRun=null;echo=null;echoPath=[];$('echoStatus').textContent='ECHO: CANCELLED';$('echoBtn').textContent='ECHO [E]';audio(220,.1);return}if(memory.length<45){$('echoStatus').textContent='ECHO: RECORDING — NEED 0.75s';audio(150,.08);return}echoRun={frames:memory.slice(),index:0,pause:0};echoPath=echoRun.frames.map(f=>({x:f.x+pl.w/2,y:f.y+pl.h/2}));let f=echoRun.frames[0];echo={x:f.x,y:f.y,face:f.face,ground:f.ground};$('echoStatus').textContent='ECHO: REPLAYING';$('echoBtn').textContent='CANCEL ECHO [E]';burst(echo.x+12,echo.y+18,'#b68aff',18);audio(480,.2,'triangle')}
+function restart(){load(level)}
+function start(){startAmbientMusic(); $('titleScreen').classList.add('hidden');$('selectScreen').classList.add('hidden');if(level===0){campaignStart=performance.now();deathCount=0;totalShards=0;completionTimes=[]}load(level)}
+function pause(){if(!active)return;paused=!paused;$('pauseScreen').classList.toggle('hidden',!paused)}
+function refreshLevelRecords(){document.querySelectorAll('#levelSelect .lvl').forEach((b,i)=>{let rec=levelRecords[i];b.textContent=`${String(i+1).padStart(2,'0')} · ${i<5?'LIGHT':i<10?'REALITY':'VOID'}${rec?' ✓'+(rec.secret?' ◆':'')+(rec.noDeath?' ★':''):''}`;b.title=rec?`Cleared · best ${rec.bestTime}s · ${rec.secret?'secret found':'secret undiscovered'} · ${rec.noDeath?'no-death challenge earned':'challenge open'}`:`Not yet cleared · replay is available`})}
+function saveEchoSegment(){if(!active||paused)return;if(memory.length<45){$('echoStatus').textContent='SEGMENT: RECORD MORE FIRST';audio(150,.08);return}savedSegment=memory.map(f=>({x:f.x,y:f.y,face:f.face,ground:f.ground}));$('echoStatus').textContent=`SEGMENT SAVED · ${Math.floor(savedSegment.length/60)}s`;audio(620,.14,'triangle')}
+function replayEchoSegment(){if(!active||paused)return;if(echoRun){activateEcho();return}if(savedSegment.length<45){$('echoStatus').textContent='SEGMENT: NONE SAVED · PRESS C';audio(150,.08);return}echoRun={frames:savedSegment.map(f=>({x:f.x,y:f.y,face:f.face,ground:f.ground})),index:0,pause:0};echoPath=echoRun.frames.map(f=>({x:f.x+pl.w/2,y:f.y+pl.h/2}));let f=echoRun.frames[0];echo={x:f.x,y:f.y,face:f.face,ground:f.ground};$('echoStatus').textContent='ECHO: SEGMENT REPLAYING';$('echoBtn').textContent='CANCEL ECHO [E]';burst(echo.x+12,echo.y+18,'#b68aff',18);audio(480,.2,'triangle')}
+function levelSelect(){active=false;paused=false;refreshLevelRecords();$('titleScreen').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelScreen').classList.add('hidden');$('victory').classList.add('hidden');$('selectScreen').classList.remove('hidden');$('hud').classList.add('hidden');$('hint').classList.add('hidden')}
+for(let i=0;i<15;i++){let b=document.createElement('button');b.className='lvl';let rec=levelRecords[i];b.textContent=`${String(i+1).padStart(2,'0')} · ${i<5?'LIGHT':i<10?'REALITY':'VOID'}${rec?' ✓'+(rec.secret?' ◆':'')+(rec.noDeath?' ★':''):''}`;b.title=rec?`Cleared · best ${rec.bestTime}s · ${rec.secret?'secret found':'secret undiscovered'} · ${rec.noDeath?'no-death challenge earned':'challenge open'}`:`Not yet cleared · replay is available`;b.onclick=()=>{level=i;levelSelect();$('selectScreen').classList.add('hidden');start()};$('levelSelect').appendChild(b)}
+$('play').onclick=()=>start();$('selectBtn').onclick=levelSelect;
+$('reducedShake').checked=reducedShake;$('reducedShake').onchange=e=>{reducedShake=e.target.checked;try{localStorage.setItem('ss_reducedShake',String(reducedShake))}catch(_){}};$('musicVolume').value=Math.round(musicVolume*100);$('sfxVolume').value=Math.round(sfxVolume*100);$('musicMute').textContent=musicMuted?'UNMUTE MUSIC':'MUTE MUSIC';$('musicMute').setAttribute('aria-pressed',String(musicMuted));$('sfxMute').textContent=sfxMuted?'UNMUTE SFX':'MUTE SFX';$('sfxMute').setAttribute('aria-pressed',String(sfxMuted));
+$('musicVolume').oninput=e=>{musicVolume=Number(e.target.value)/100;try{localStorage.setItem('ss_musicVolume',musicVolume)}catch(_){}updateAudioMix()};$('sfxVolume').oninput=e=>{sfxVolume=Number(e.target.value)/100;try{localStorage.setItem('ss_sfxVolume',sfxVolume)}catch(_){}};
+$('musicMute').onclick=()=>{musicMuted=!musicMuted;try{localStorage.setItem('ss_musicMuted',musicMuted)}catch(_){}$('musicMute').textContent=musicMuted?'UNMUTE MUSIC':'MUTE MUSIC';$('musicMute').setAttribute('aria-pressed',String(musicMuted));updateAudioMix()};
+$('sfxMute').onclick=()=>{sfxMuted=!sfxMuted;try{localStorage.setItem('ss_sfxMuted',sfxMuted)}catch(_){}$('sfxMute').textContent=sfxMuted?'UNMUTE SFX':'MUTE SFX';$('sfxMute').setAttribute('aria-pressed',String(sfxMuted))};$('selectBack').onclick=()=>{$('selectScreen').classList.add('hidden');$('titleScreen').classList.remove('hidden')};$('restart').onclick=restart;$('echoBtn').onclick=activateEcho;$('saveSegment').onclick=saveEchoSegment;$('segmentBtn').onclick=replayEchoSegment;$('pauseBtn').onclick=pause;$('resume').onclick=pause;$('pauseRestart').onclick=restart;$('home').onclick=()=>{paused=false;active=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('titleScreen').classList.remove('hidden')};$('continue').onclick=()=>{if(level===14){$('levelScreen').classList.add('hidden');$('victory').classList.remove('hidden');won=true;let secs=Math.max(1,Math.floor((performance.now()-campaignStart)/1000));$('endingStats').textContent=`Campaign time ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · ${totalShards}/30 shards · ${secretTotal} secret fragments this run · ${deathCount} deaths · ${Math.round((15/15)*100)}% complete.\nThe shadow no longer copies you. It chooses to follow.`}else{ $('levelScreen').classList.add('hidden');load(level+1)}};$('toLevels').onclick=levelSelect;$('victoryReplay').onclick=()=>{$('victory').classList.add('hidden');load(0)};$('victoryLevels').onclick=levelSelect;
+addEventListener('keydown',e=>{if(e.target&&(['INPUT','BUTTON','TEXTAREA','SELECT'].includes(e.target.tagName)))return;if(['ArrowLeft','ArrowRight','Space','ArrowUp'].includes(e.code))e.preventDefault();if(!keys[e.code]){if(e.code==='Shift')swap();if(e.code==='KeyR'&&active)restart();if(e.code==='KeyP')pause();if(e.code==='KeyE')activateEcho();if(e.code==='KeyC')saveEchoSegment();if(e.code==='KeyV')replayEchoSegment();if(e.code==='KeyF'&&active&&!paused&&freeze<=0){freeze=150;burst(pl.x+12,pl.y+18,'#a88aff',16);audio(360,.25,'sine')}if(e.code==='Space'||e.code==='ArrowUp'){if(active&&!paused){jumpBuffer=9;if(pl.ground||coyote>0){pl.vy=-12.6;pl.ground=false;coyote=0;jumpBuffer=0;audio(260,.07)}}}}keys[e.code]=true});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;jumpBuffer=0;coyote=0});
+function update(){if(!active||paused)return;tick++;swapCd=Math.max(0,swapCd-1);freeze=Math.max(0,freeze-1);bossContactGrace=Math.max(0,bossContactGrace-1);let dir=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const targetV=dir*4.4,accel=pl.ground?.92:.58;pl.vx+=Math.max(-accel,Math.min(accel,targetV-pl.vx));if(!dir)pl.vx*=pl.ground?.78:.94;if(Math.abs(pl.vx)<.08)pl.vx=0;if(dir)pl.face=dir;const jumpHeld=keys.Space||keys.ArrowUp;pl.vy=Math.min(15,pl.vy+((pl.vy<0&&jumpHeld)?.43:.62));let oldX=pl.x,oldY=pl.y;pl.x+=pl.vx;pl.x=Math.max(0,Math.min(levelData.w-pl.w,pl.x));for(let d of doors)if(!d.open&&overlap(pl,d)){pl.x=oldX;break}pl.y+=pl.vy;pl.ground=false;for(let p of platforms)if(pl.x<p.x+p.w&&pl.x+pl.w>p.x&&oldY+pl.h<=p.y+3&&pl.y+pl.h>=p.y&&pl.vy>=0){pl.y=p.y-pl.h;pl.vy=0;pl.ground=true;if(oldY+pl.h<p.y-3){burst(pl.x+pl.w/2,p.y,'#8bdcff',Math.abs(pl.vx)>2?7:4);if(Math.abs(pl.vx)>3)shake(1.5,4)}}for(let d of doors)if(!d.open&&overlap(pl,d)){pl.y=oldY;pl.vy=0}
+const cpPlatform=platforms[Math.min(4,platforms.length-1)];if(!checkpoint.activated&&pl.ground&&pl.x+pl.w>cpPlatform.x&&pl.x<cpPlatform.x+cpPlatform.w&&Math.abs(pl.y+pl.h-cpPlatform.y)<5){checkpoint={x:cpPlatform.x+18,y:cpPlatform.y-pl.h,activated:true};$('echoStatus').textContent='CHECKPOINT REACHED · SAVED HERE';burst(checkpoint.x+12,checkpoint.y+pl.h,'#54eaff',14);audio(660,.12,'triangle')}if(pl.y>sh+180){respawn();return}
+for(let h of hazards)if(overlap(pl,{x:h.x,y:h.y-13,w:h.w,h:h.h+13})){respawn();return}
+if(!freeze)for(let e of enemies){if(e.stun)e.stun--;else{e.x+=e.dir*1.2;if(e.x<e.left||e.x>e.right)e.dir*=-1}if(overlap(pl,e)){if(pl.vy>1&&pl.y+pl.h<e.y+15){e.stun=100;pl.vy=-8;burst(e.x,e.y,'#b68aff',16);audio(180,.1)}else{respawn();return}}}
+for(let s of shards)if(!s.got&&overlap(pl,{x:s.x-9,y:s.y-9,w:18,h:18})){s.got=true;shardCount++;totalShards++;burst(s.x,s.y,'#ffe99a',18);audio(900,.1)}
+if(!secretGot&&levelData.secret&&overlap(pl,{x:levelData.secret[0]-12,y:levelData.secret[1]-12,w:24,h:24})){secretGot=true;secretTotal++;burst(levelData.secret[0],levelData.secret[1],'#a6fff4',26);audio(1040,.18,'sine');$('echoStatus').textContent='HIDDEN ECHO FRAGMENT FOUND'}
+// Final encounter: the Future Self telegraphs attacks, then lunges. Stomp it while its echo-core is exposed.
+if(boss){boss.attack++;boss.hitFlash=Math.max(0,boss.hitFlash-1);boss.exposed=Math.max(0,boss.exposed-1);boss.telegraph=Math.max(0,boss.telegraph-1);boss.x+=boss.dir*(boss.phase===3?2.1:1.25);if(boss.x<levelData.w-620||boss.x>levelData.w-230)boss.dir*=-1;if(boss.attack%150===105){boss.telegraph=42;boss.phase=Math.min(3,4-boss.hp);burst(boss.x+boss.w/2,boss.y+boss.h/2,'#a66aff',12);audio(190,.2,'sawtooth')}if(boss.telegraph===1){boss.exposed=65;boss.x+=boss.dir*75;burst(boss.x+boss.w/2,boss.y+boss.h/2,'#ff4d9d',22);audio(95,.25,'sawtooth')}if(overlap(pl,boss)){if(pl.vy>1&&pl.y+pl.h<boss.y+25&&boss.exposed>0){boss.hp--;boss.hitFlash=24;boss.exposed=0;bossContactGrace=30;pl.vy=-10;pl.y=boss.y-pl.h-2;burst(boss.x+boss.w/2,boss.y+15,'#e6c4ff',32);audio(110,.35,'triangle');if(boss.hp<=0){burst(boss.x+boss.w/2,boss.y+boss.h/2,'#b98aff',75);audio(720,.5,'sine');boss=null;levelData.portal[0]=levelData.w-75;portal.x=levelData.w-75;$('objective').textContent='THE FUTURE SELF FALLS · ESCAPE THROUGH THE PORTAL'}}else if(boss.telegraph>0&&bossContactGrace===0){respawn();return}else if(bossContactGrace===0){pl.x+=pl.x<boss.x?-3:3;pl.vy=Math.min(pl.vy,-2)}}}
+// Full-level memory capture (up to five minutes); replay only starts on player command.
+memory.push({x:pl.x,y:pl.y,face:pl.face,ground:pl.ground});if(memory.length>18000)memory.splice(0,memory.length-18000);if(jumpBuffer>0)jumpBuffer--;if(pl.ground)coyote=8;else coyote=Math.max(0,coyote-1);if(jumpBuffer>0&&coyote>0){pl.vy=-12.6;pl.ground=false;coyote=0;jumpBuffer=0;audio(260,.07)}
+if(echoRun){if(echoRun.pause>0)echoRun.pause--;else if(echoRun.index<echoRun.frames.length){let m=echoRun.frames[echoRun.index++];echo={x:m.x,y:m.y,face:m.face,ground:m.ground}}else{echoRun=null;$('echoStatus').textContent='ECHO: READY · HOLDING';$('echoBtn').textContent='ECHO [E]';audio(520,.12)}}
+switches.forEach(s=>s.on=(echo&&Math.abs(echo.x+12-s.x)<28&&Math.abs(echo.y+pl.h-s.y)<40)||(Math.abs(pl.x+12-s.x)<28&&Math.abs(pl.y+pl.h-s.y)<40));doors.forEach((d,i)=>{d.open=switches.length>0?!!switches[i%switches.length]?.on:false});
+if(!boss&&pl.x+pl.w>portal.x-20&&pl.x<portal.x+25&&pl.y+pl.h>portal.y-55){active=false;$('levelScreen').classList.remove('hidden');let elapsed=Math.max(1,Math.floor((performance.now()-levelStart)/1000));completionTimes[level]=elapsed;$('levelCompleteText').textContent=levelData.name+' COMPLETE';let rating=shardCount===shards.length&&levelDeaths===0?'S RANK · PERFECT MEMORY':shardCount===shards.length?'A RANK · ALL SHARDS':'B RANK · SHARD RESTORED';let oldRec=levelRecords[level]||{};let bestTime=oldRec.bestTime?Math.min(oldRec.bestTime,elapsed):elapsed;let noDeath=oldRec.noDeath||levelDeaths===0;let secretRecord=oldRec.secret||secretGot;levelRecords[level]={cleared:true,bestTime,secret:secretRecord,noDeath,bestShards:Math.max(oldRec.bestShards||0,shardCount)};try{localStorage.setItem('ss_levelRecords',JSON.stringify(levelRecords))}catch(_){}$('scoreText').textContent=`${rating}\nTime ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')} · ${shardCount}/${shards.length} shards · ${levelDeaths} deaths\nSECRET ECHO FRAGMENT: ${secretGot?'FOUND':'MISSED'} · DEATH-FREE CHALLENGE: ${levelDeaths===0?'EARNED':'NOT YET'}\nPERSONAL BEST: ${Math.floor(bestTime/60)}:${String(bestTime%60).padStart(2,'0')} · BEST SHARDS: ${levelRecords[level].bestShards}/${shards.length}`;audio(760,.3);burst(portal.x,portal.y,'#b68aff',40)}
+const camTarget=Math.max(0,Math.min(levelData.w-sw,pl.x-sw*.35));cam+=(camTarget-cam)*.13;shakeTime=Math.max(0,shakeTime-1);shakePower*=.82;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life--});particles=particles.filter(p=>p.life>0);$('memory').textContent=(memory.length/60).toFixed(1)+'s';$('recordDot').textContent=memory.length>=45?'● MEMORY':'● REC';$('echoBtn').disabled=memory.length<45&&!echoRun;$('echoBtn').style.opacity=$('echoBtn').disabled?'.55':'1';if(!echoRun&&!echo)$('echoStatus').textContent=checkpoint.activated?(memory.length>=45?'ECHO: READY · CHECKPOINT SAVED':'ECHO: RECORDING · CHECKPOINT SAVED'):(memory.length>=45?'ECHO: READY TO ACTIVATE':'ECHO: RECORDING');
+}
+function draw(){
+  const worldN=Math.floor(level/5),t=tick*.016;let camDraw=cam+(shakeTime>0?(Math.random()-.5)*shakePower:0);
+  ctx.clearRect(0,0,sw,sh);
+  // Cinematic world gradient with luminous atmospheric layers.
+  const palettes=[
+    ['#101d3b','#080d20','#030610','#234d75'],
+    ['#25143e','#120d2a','#050713','#7944a3'],
+    ['#111b37','#080b20','#02040d','#3d267f']
+  ][worldN];
+  let bg=ctx.createLinearGradient(0,0,0,sh);bg.addColorStop(0,palettes[0]);bg.addColorStop(.48,palettes[1]);bg.addColorStop(1,palettes[2]);ctx.fillStyle=bg;ctx.fillRect(0,0,sw,sh);
+  // Nebula blooms, soft radial lights and layered parallax architecture.
+  for(let k=0;k<5;k++){
+    let x=((k*310-camDraw*(.045+k*.035))%(sw+380)+sw+380)%(sw+380)-190;
+    let y=95+k*95+Math.sin(t+k)*18;
+    let rg=ctx.createRadialGradient(x,y,8,x,y,190+k*28);
+    rg.addColorStop(0,palettes[3]+'55');rg.addColorStop(1,palettes[3]+'00');
+    ctx.fillStyle=rg;ctx.fillRect(x-220,y-220,440,440);
+  }
+  // Distant broken towers / floating ruins silhouette.
+  for(let layer=0;layer<3;layer++){
+    ctx.save();ctx.globalAlpha=.12+layer*.055;ctx.fillStyle=layer===2?palettes[3]:'#252c50';
+    let speed=.08+layer*.07;
+    for(let j=0;j<12;j++){
+      let x=((j*210-camDraw*speed)%(sw+260)+sw+260)%(sw+260)-130;
+      let base=sh*(.58+layer*.1);
+      ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x+12,base-80-(j%3)*35);ctx.lineTo(x+30,base-110-(j%4)*25);ctx.lineTo(x+52,base-18);ctx.lineTo(x+90,base-50);ctx.lineTo(x+112,base);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=palettes[3];ctx.lineWidth=1;ctx.stroke();
+      if(j%3===0){ctx.strokeRect(x+35,base-90,15,32);ctx.beginPath();ctx.moveTo(x+5,base-20);ctx.lineTo(x+100,base-70);ctx.stroke()}
+    }ctx.restore();
+  }
+  // Slow drifting luminous motes in screen space.
+  for(let i=0;i<110;i++){
+    let x=((i*137-camDraw*.12+Math.sin(t+i)*8)%sw+sw)%sw,y=((i*91+t*(8+i%7))%sh);
+    ctx.globalAlpha=.16+(i%5)*.07;ctx.fillStyle=i%4?'#7e9cc8':'#b9a2ff';
+    ctx.beginPath();ctx.arc(x,y,i%11===0?2:1,0,Math.PI*2);ctx.fill();
+  }ctx.globalAlpha=1;
+  // Soft ambient light around the action.
+  let lx=pl.x-camDraw+12,ly=pl.y+20,light=ctx.createRadialGradient(lx,ly,4,lx,ly,230);
+  light.addColorStop(0,'#3beaff18');light.addColorStop(1,'#3beaff00');ctx.fillStyle=light;ctx.fillRect(lx-230,ly-230,460,460);
+  ctx.save();ctx.translate(-camDraw,0);
+  // Architecture platforms: beveled face, bright edge, corner details and underglow.
+  for(let p of platforms){
+    let edge=worldN===1?'#c58aff':'#4ce5f4',face=worldN===1?'#29213e':'#1b2940';
+    ctx.fillStyle=face;ctx.shadowColor=edge;ctx.shadowBlur=16;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;
+    ctx.fillStyle=edge;ctx.globalAlpha=.9;ctx.fillRect(p.x,p.y,p.w,3);ctx.globalAlpha=1;
+    ctx.fillStyle='#a8c9e8';ctx.globalAlpha=.16;ctx.fillRect(p.x+7,p.y+7,p.w-14,1);ctx.globalAlpha=1;
+    ctx.strokeStyle=edge+'55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y+p.h);ctx.lineTo(p.x+p.w,p.y+p.h);ctx.stroke();
+    for(let x=p.x+15;x<p.x+p.w-10;x+=48){ctx.fillStyle=edge+'40';ctx.fillRect(x,p.y+10,19,2);ctx.fillRect(x+5,p.y+14,5,2)}
+    // Tiny luminous anchor crystals at selected edges.
+    if(Math.floor(p.x/200)%2===0){ctx.save();ctx.translate(p.x+Math.min(26,p.w/2),p.y-5);ctx.rotate(Math.PI/4);ctx.fillStyle=edge;ctx.shadowColor=edge;ctx.shadowBlur=10;ctx.fillRect(-3,-3,6,6);ctx.restore()}
+  }
+  // Hazards with bright cores and readable teeth.
+  for(let h of hazards){ctx.fillStyle='#35142e';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.shadowColor='#ff235b';ctx.shadowBlur=17;ctx.fillStyle='#ff3975';
+    for(let x=h.x;x<h.x+h.w;x+=14){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+7,h.y-10);ctx.lineTo(x+14,h.y+h.h);ctx.closePath();ctx.fill()}
+    ctx.shadowBlur=0;ctx.fillStyle='#ffc4dd';ctx.globalAlpha=.65;ctx.fillRect(h.x,h.y+h.h-2,h.w,2);ctx.globalAlpha=1;
+  }
+  // Doors and switch glyphs.
+  for(let d of doors){if(!d.open){let dg=ctx.createLinearGradient(d.x,0,d.x+d.w,0);dg.addColorStop(0,'#4c2d86');dg.addColorStop(.5,'#a477ed');dg.addColorStop(1,'#39235f');ctx.fillStyle=dg;ctx.shadowColor='#a16bff';ctx.shadowBlur=22;ctx.fillRect(d.x,d.y,d.w,d.h);ctx.shadowBlur=0;ctx.strokeStyle='#e0c7ff';ctx.strokeRect(d.x+3,d.y+3,d.w-6,d.h-6);for(let y=d.y+8;y<d.y+d.h;y+=14){ctx.fillStyle='#e8d5ff';ctx.fillRect(d.x+5,y,d.w-10,2)}}else{ctx.strokeStyle='#b78cff88';ctx.setLineDash([5,5]);ctx.strokeRect(d.x,d.y,d.w,d.h);ctx.setLineDash([])}}
+  for(let s of switches){let pulse=1+Math.sin(t*3+s.x)*.12;ctx.save();ctx.translate(s.x,s.y);ctx.scale(pulse,pulse);ctx.fillStyle=s.on?'#5bffdf':'#a675ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=s.on?30:22;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#e9d7ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,20+Math.sin(t*2)*2,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=s.on?'#d8fff6':'#cdb8ff';ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.moveTo(0,-6);ctx.lineTo(0,6);ctx.stroke();ctx.restore()}
+  // Optional hidden Echo fragment: a small cyan-violet diamond, never required for the exit.
+  if(levelData&&levelData.secret&&!secretGot){let sx=levelData.secret[0]-camDraw,sy=levelData.secret[1]+Math.sin(t*2.3+level*1.7)*5;ctx.save();ctx.translate(sx,sy);ctx.rotate(t*1.4);ctx.shadowColor='#7efff0';ctx.shadowBlur=22;ctx.fillStyle='#8fffea';ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,0);ctx.lineTo(0,11);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();ctx.strokeStyle='#d8fff8';ctx.stroke();ctx.restore()}
+  // Floating memory shards.
+  for(let s of shards)if(!s.got){ctx.save();ctx.translate(s.x,s.y+Math.sin(t*2+s.x)*5);ctx.rotate(t*1.8);ctx.shadowColor='#ffdf75';ctx.shadowBlur=24;let cg=ctx.createLinearGradient(-10,-12,10,12);cg.addColorStop(0,'#fff9d5');cg.addColorStop(.5,'#ffe89b');cg.addColorStop(1,'#e8a74d');ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(10,0);ctx.lineTo(0,14);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff7c5';ctx.stroke();ctx.restore()}
+  // Enemies have animated tendrils, eye glow and ground shadow.
+  for(let e of enemies){ctx.fillStyle='#03050d66';ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+3,e.w*.7,5,0,0,Math.PI*2);ctx.fill();ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h/2);ctx.scale(1,1+Math.sin(t*5+e.x)*.07);ctx.fillStyle=e.stun?'#d5c8ff':'#ff4f92';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(-e.w/2,e.h/2);ctx.lineTo(-e.w*.35,-e.h/2);ctx.quadraticCurveTo(0,-e.h*.75,e.w*.35,-e.h/2);ctx.lineTo(e.w/2,e.h/2);ctx.quadraticCurveTo(0,e.h*.25,-e.w/2,e.h/2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=7;ctx.fillRect(-7,-3,4,4);ctx.fillRect(4,-3,4,4);ctx.restore()}
+  // Final boss silhouette: corrupted Future Self, phase glow and clear telegraph/exposed cues.
+  if(boss){ctx.save();ctx.translate(boss.x+boss.w/2,boss.y+boss.h/2);let glow=boss.telegraph?'#ff3c87':boss.exposed?'#6bfff0':'#a16aff';ctx.shadowColor=glow;ctx.shadowBlur=boss.telegraph?38:26;ctx.fillStyle='#160b2b';ctx.beginPath();ctx.moveTo(-27,35);ctx.lineTo(-20,-5);ctx.quadraticCurveTo(-35,-25,-12,-34);ctx.lineTo(0,-42);ctx.lineTo(12,-34);ctx.quadraticCurveTo(35,-25,20,-5);ctx.lineTo(27,35);ctx.lineTo(8,24);ctx.lineTo(0,31);ctx.lineTo(-8,24);ctx.closePath();ctx.fill();ctx.fillStyle=glow;ctx.globalAlpha=.82;ctx.beginPath();ctx.arc(0,-24,12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#f4e6ff';ctx.fillRect(-10,-27,6,3);ctx.fillRect(4,-27,6,3);ctx.strokeStyle=glow;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-35,18);ctx.moveTo(18,0);ctx.lineTo(35,18);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 14px Oxanium';ctx.textAlign='center';ctx.fillText(boss.telegraph?'LUNGE!':boss.exposed?'CORE EXPOSED':'THE FUTURE SELF',0,-58);ctx.fillStyle='#211735';ctx.fillRect(-35,-68,70,6);ctx.fillStyle='#d46bff';ctx.fillRect(-35,-68,70*(boss.hp/3),6);ctx.restore()}
+  // Portal is layered, breathing and full of rotating energy rings.
+  ctx.save();ctx.translate(portal.x,portal.y);ctx.rotate(t*.7);for(let r=0;r<3;r++){ctx.strokeStyle=r===0?'#b68aff':r===1?'#4ce6f5':'#e0b7ff';ctx.globalAlpha=.65-r*.12;ctx.lineWidth=4-r;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=25;ctx.beginPath();ctx.ellipse(0,0,24+r*7,43+r*8,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;ctx.rotate(-t*1.4);let pg=ctx.createRadialGradient(0,0,2,0,0,35);pg.addColorStop(0,'#5beaff88');pg.addColorStop(1,'#9c58ff00');ctx.fillStyle=pg;ctx.fillRect(-40,-50,80,100);ctx.restore();
+  // Echo path with a fading luminous dash pattern.
+  if(echoPath.length){ctx.save();ctx.strokeStyle='#b18aff';ctx.lineWidth=3;ctx.globalAlpha=.12;ctx.beginPath();echoPath.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt.x+12,pt.y+19);else ctx.lineTo(pt.x+12,pt.y+19)});ctx.stroke();ctx.globalAlpha=.42;ctx.setLineDash([5,9]);ctx.lineDashOffset=-tick*.6;ctx.stroke();ctx.setLineDash([]);ctx.restore()}
+  // Shadow character: animated humanoid silhouette with luminous core, orbiting wisps.
+  function drawSpirit(x,y,isShadow,face,ground){
+    ctx.save();ctx.translate(x+12,y+19);let bob=ground?Math.sin(t*7+x*.01)*1.2:Math.sin(t*3)*2;ctx.translate(0,bob);
+    let main=isShadow?'#a66aff':'#38dff5',bright=isShadow?'#e2c7ff':'#d9ffff',dark=isShadow?'#34175e':'#07516a';
+    ctx.fillStyle='#02040c55';ctx.beginPath();ctx.ellipse(0,22,14,4,0,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor=main;ctx.shadowBlur=isShadow?27:24;
+    // tapered coat/body with shoulder and leg silhouette
+    ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-9,-2);ctx.quadraticCurveTo(-13,6,-10,14);ctx.lineTo(-7,21);ctx.lineTo(-2,18);ctx.lineTo(1,22);ctx.lineTo(5,18);ctx.lineTo(10,21);ctx.lineTo(11,9);ctx.quadraticCurveTo(12,0,7,-4);ctx.closePath();ctx.fill();
+    ctx.fillStyle=main;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(-7,-1);ctx.quadraticCurveTo(-9,7,-6,14);ctx.lineTo(-2,17);ctx.lineTo(1,12);ctx.lineTo(5,17);ctx.lineTo(8,10);ctx.lineTo(6,-2);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+    // head and halo
+    ctx.fillStyle=dark;ctx.beginPath();ctx.arc(0,-10,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=main;ctx.beginPath();ctx.arc(0,-10,7,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=bright;ctx.globalAlpha=.7;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-10,11+Math.sin(t*3)*1.3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+    ctx.fillStyle=bright;ctx.shadowColor=bright;ctx.shadowBlur=12;ctx.fillRect(face>=0?2:-6,-12,4,2.5);
+    // luminous chest core
+    ctx.fillStyle=bright;ctx.beginPath();ctx.arc(0,3,2.5+Math.sin(t*5)*.5,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle=main;ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(-10,4);ctx.quadraticCurveTo(-16,9,-11,15);ctx.moveTo(10,4);ctx.quadraticCurveTo(16,9,11,15);ctx.stroke();ctx.globalAlpha=1;
+    for(let i=0;i<3;i++){let a=t*1.8+i*2.1;ctx.fillStyle=bright;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(Math.cos(a)*15,Math.sin(a)*13-2,1.5,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.restore();
+  }
+  if(echo){ctx.save();ctx.globalAlpha=.78;drawSpirit(echo.x,echo.y,true,echo.face,echo.ground);ctx.globalAlpha=1;ctx.strokeStyle='#d6b8ff';ctx.shadowColor='#ad7aff';ctx.shadowBlur=20;ctx.strokeRect(echo.x-2,echo.y-2,pl.w+4,pl.h+4);ctx.restore()}
+  drawSpirit(pl.x,pl.y,false,pl.face,pl.ground);
+  // Reality swap charge ring around echo/player when available.
+  if(echo&&swapCd===0){ctx.strokeStyle='#b98aff88';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(echo.x+12,echo.y+19,25+Math.sin(t*4)*2,0,Math.PI*2);ctx.stroke()}
+  for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/50);ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.restore();
+  // Gentle cinematic vignette; keeps gameplay readable and center bright.
+  let vg=ctx.createRadialGradient(sw/2,sh/2,sh*.22,sw/2,sh/2,Math.max(sw,sh)*.72);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#02030b88');ctx.fillStyle=vg;ctx.fillRect(0,0,sw,sh);
+  if(freeze){ctx.fillStyle='#8d79ff18';ctx.fillRect(0,0,sw,sh);ctx.strokeStyle='#c7b4ff88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sw/2,sh/2,70+Math.sin(t*4)*8,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#c7b4ff';ctx.font='16px Oxanium';ctx.fillText('TEMPORAL FREEZE',sw/2-80,sh-55)}
+}
+let lastFrame=performance.now(),accumulator=0;const STEP=1000/60;function loop(now){let elapsed=Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;accumulator+=elapsed;let steps=0;while(accumulator>=STEP&&steps<6){update();accumulator-=STEP;steps++}if(steps===6)accumulator=0;draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script></body></html>
